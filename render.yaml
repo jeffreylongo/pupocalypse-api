@@ -1,21 +1,19 @@
-# Blueprint only. Do not apply or create the Render service until Jeff OKs it.
-# After the service exists, set RESCUEGROUPS_API_KEY in the Render dashboard
-# (never commit it) and set DogProvider__Name=RescueGroups.
+# Free-plan web service only. No database, disk, or paid instance.
+# Render has no native .NET runtime, so this uses Docker.
+# Do not put secrets here. Jeff sets RESCUEGROUPS_API_KEY in the Render dashboard,
+# then changes DogProvider__Name to RescueGroups.
 
 services:
   - type: web
     name: pupocalypse-api
-    runtime: dotnet
+    runtime: docker
     plan: free
-    buildCommand: dotnet publish Pupocalypse.Api/Pupocalypse.Api.csproj -c Release -o ./out
-    startCommand: dotnet ./out/Pupocalypse.Api.dll
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: DogProvider__Name
-        value: RescueGroups
+        value: Mock
       - key: DogCache__Minutes
         value: "30"
-      - key: RESCUEGROUPS_API_KEY
-        sync: false
