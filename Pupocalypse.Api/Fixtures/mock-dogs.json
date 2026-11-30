@@ -1,0 +1,117 @@
+[
+  {
+    "id": "rg:1001",
+    "provider": "Mock",
+    "name": "Luna",
+    "species": "Dog",
+    "breed": "Labrador Retriever",
+    "age": "Young",
+    "sex": "Female",
+    "size": "Large",
+    "color": "Black",
+    "description": "Luna is a playful young lab who loves fetch and long walks.",
+    "photos": [
+      "/assets/PupLogoDraft.png"
+    ],
+    "city": "St. Petersburg",
+    "state": "FL",
+    "postalCode": "33701",
+    "organizationName": "Suncoast Paws Rescue",
+    "organizationUrl": "https://example.org/suncoast-paws",
+    "sourceUrl": "https://example.org/suncoast-paws/luna",
+    "status": "Available",
+    "updatedAt": "2026-11-20T15:00:00Z"
+  },
+  {
+    "id": "rg:1002",
+    "provider": "Mock",
+    "name": "Otto",
+    "species": "Dog",
+    "breed": "Beagle",
+    "age": "Adult",
+    "sex": "Male",
+    "size": "Medium",
+    "color": "Tricolor",
+    "description": "Otto is a gentle beagle who follows his nose and naps in sunbeams.",
+    "photos": [
+      "/assets/PupLogoDraft.png"
+    ],
+    "city": "Tampa",
+    "state": "FL",
+    "postalCode": "33602",
+    "organizationName": "Bay Area Beagle Friends",
+    "organizationUrl": "https://example.org/bay-beagles",
+    "sourceUrl": "https://example.org/bay-beagles/otto",
+    "status": "Available",
+    "updatedAt": "2026-11-18T12:00:00Z"
+  },
+  {
+    "id": "rg:1003",
+    "provider": "Mock",
+    "name": "Miso",
+    "species": "Dog",
+    "breed": "Shiba Inu",
+    "age": "Baby",
+    "sex": "Female",
+    "size": "Small",
+    "color": "Red",
+    "description": "Miso is a curious puppy looking for a patient home.",
+    "photos": [
+      "/assets/PupLogoDraft.png"
+    ],
+    "city": "Clearwater",
+    "state": "FL",
+    "postalCode": "33755",
+    "organizationName": "Suncoast Paws Rescue",
+    "organizationUrl": "https://example.org/suncoast-paws",
+    "sourceUrl": "https://example.org/suncoast-paws/miso",
+    "status": "Available",
+    "updatedAt": "2026-11-22T09:30:00Z"
+  },
+  {
+    "id": "rg:1004",
+    "provider": "Mock",
+    "name": "Harvey",
+    "species": "Dog",
+    "breed": "German Shepherd",
+    "age": "Senior",
+    "sex": "Male",
+    "size": "Large",
+    "color": "Black and Tan",
+    "description": "Harvey is a calm senior who already knows his manners.",
+    "photos": [
+      "/assets/PupLogoDraft.png"
+    ],
+    "city": "St. Petersburg",
+    "state": "FL",
+    "postalCode": "33704",
+    "organizationName": "Gulf Coast Shepherd Rescue",
+    "organizationUrl": "https://example.org/gulf-shepherds",
+    "sourceUrl": "https://example.org/gulf-shepherds/harvey",
+    "status": "Available",
+    "updatedAt": "2026-11-10T18:00:00Z"
+  },
+  {
+    "id": "rg:1005",
+    "provider": "Mock",
+    "name": "Clementine",
+    "species": "Dog",
+    "breed": "Mixed Breed",
+    "age": "Adult",
+    "sex": "Female",
+    "size": "Medium",
+    "color": "Apricot",
+    "description": "Clementine is a friendly mix who gets along with other dogs.",
+    "photos": [
+      "/assets/PupLogoDraft.png"
+    ],
+    "city": "Largo",
+    "state": "FL",
+    "postalCode": "33770",
+    "organizationName": "Pinellas County Animal Services",
+    "organizationUrl": "https://example.org/pinellas-animals",
+    "sourceUrl": "https://example.org/pinellas-animals/clementine",
+    "status": "Available",
+    "updatedAt": "2026-11-25T11:00:00Z"
+  }
+]
