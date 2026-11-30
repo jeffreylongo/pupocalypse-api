@@ -1,0 +1,50 @@
+{
+  "data": [
+    {
+      "id": "88776655",
+      "type": "animals",
+      "attributes": {
+        "name": "Maple",
+        "breedPrimary": "Border Collie",
+        "ageGroup": "Young",
+        "sex": "Female",
+        "sizeGroup": "Medium",
+        "colorDetails": "Black and White",
+        "descriptionText": "Maple is a bright young border collie who needs a job and a fenced yard.",
+        "city": "Sarasota",
+        "state": "FL",
+        "postalcode": "34231",
+        "isSpeciesDog": true,
+        "updatedDate": "2026-11-21T16:45:00Z",
+        "url": "https://www.rescuegroups.org/animal/88776655"
+      },
+      "relationships": {
+        "orgs": { "data": [{ "type": "orgs", "id": "4242" }] },
+        "pictures": { "data": [{ "type": "pictures", "id": "90001" }] }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "orgs",
+      "id": "4242",
+      "attributes": {
+        "name": "Sarasota Herding Hounds",
+        "url": "https://example.org/herding-hounds"
+      }
+    },
+    {
+      "type": "pictures",
+      "id": "90001",
+      "attributes": {
+        "large": { "url": "https://images.rescuegroups.org/example/maple-large.jpg" },
+        "original": { "url": "https://images.rescuegroups.org/example/maple-original.jpg" }
+      }
+    }
+  ],
+  "meta": {
+    "count": 1,
+    "countReturned": 1,
+    "transactionId": "fixture-search-1"
+  }
+}

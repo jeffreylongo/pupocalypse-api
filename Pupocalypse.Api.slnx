@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Pupocalypse.Api.Tests/Pupocalypse.Api.Tests.csproj" />
+  <Project Path="Pupocalypse.Api/Pupocalypse.Api.csproj" />
+</Solution>
