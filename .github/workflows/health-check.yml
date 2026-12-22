@@ -1,0 +1,138 @@
+name: Health Check
+
+on:
+  schedule:
+    # Run every 6 hours to keep the service warm and catch outages
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      timeout_seconds:
+        description: "Request timeout in seconds (default 90 for cold start)"
+        required: false
+        default: "90"
+        type: string
+
+env:
+  API_BASE_URL: https://pupocalypse-api.onrender.com
+
+jobs:
+  health-check:
+    name: Check API Endpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Health endpoint check
+        id: health
+        run: |
+          TIMEOUT="${{ github.event.inputs.timeout_seconds || '90' }}"
+          MAX_RETRIES=3
+          RETRY_DELAY=30
+
+          echo "Checking /health endpoint (timeout: ${TIMEOUT}s, retries: ${MAX_RETRIES})"
+
+          for attempt in $(seq 1 $MAX_RETRIES); do
+            echo "Attempt $attempt of $MAX_RETRIES..."
+
+            HTTP_CODE=$(curl -s -o response.json -w "%{http_code}" \
+              --max-time "$TIMEOUT" \
+              --connect-timeout 30 \
+              "$API_BASE_URL/health" 2>/dev/null) || HTTP_CODE="000"
+
+            if [ "$HTTP_CODE" = "200" ]; then
+              echo "Health check passed (HTTP $HTTP_CODE)"
+              cat response.json
+              echo ""
+
+              # Validate JSON shape: {"status":"ok"}
+              if jq -e '.status == "ok"' response.json > /dev/null 2>&1; then
+                echo "JSON payload validated: status=ok"
+                exit 0
+              else
+                echo "::error::Health response missing expected 'status: ok' field"
+                cat response.json
+                exit 1
+              fi
+            fi
+
+            echo "Received HTTP $HTTP_CODE (expected 200)"
+            if [ -f response.json ]; then
+              cat response.json 2>/dev/null || true
+            fi
+
+            if [ "$attempt" -lt "$MAX_RETRIES" ]; then
+              echo "Waiting ${RETRY_DELAY}s before retry (Render Free tier cold start)..."
+              sleep $RETRY_DELAY
+            fi
+          done
+
+          echo "::error::Health check failed after $MAX_RETRIES attempts"
+          exit 1
+
+      - name: Dogs search endpoint check
+        id: dogs
+        run: |
+          TIMEOUT="${{ github.event.inputs.timeout_seconds || '90' }}"
+          MAX_RETRIES=3
+          RETRY_DELAY=30
+
+          echo "Checking /dogs endpoint (timeout: ${TIMEOUT}s, retries: ${MAX_RETRIES})"
+
+          for attempt in $(seq 1 $MAX_RETRIES); do
+            echo "Attempt $attempt of $MAX_RETRIES..."
+
+            HTTP_CODE=$(curl -s -o response.json -w "%{http_code}" \
+              --max-time "$TIMEOUT" \
+              --connect-timeout 30 \
+              "$API_BASE_URL/dogs?postalCode=33701" 2>/dev/null) || HTTP_CODE="000"
+
+            if [ "$HTTP_CODE" = "200" ]; then
+              echo "Dogs search check passed (HTTP $HTTP_CODE)"
+
+              # Validate JSON shape: { items: [...], total: number, page: number, limit: number }
+              VALID=$(jq -e '
+                type == "object" and
+                has("items") and (.items | type == "array") and
+                has("total") and (.total | type == "number") and
+                has("page") and (.page | type == "number") and
+                has("limit") and (.limit | type == "number")
+              ' response.json 2>/dev/null) || VALID="false"
+
+              if [ "$VALID" = "true" ]; then
+                TOTAL=$(jq '.total' response.json)
+                ITEMS=$(jq '.items | length' response.json)
+                echo "JSON payload validated: total=$TOTAL, items returned=$ITEMS"
+                jq '{total, page, limit, itemCount: (.items | length)}' response.json
+                exit 0
+              else
+                echo "::error::Dogs response missing expected fields (items, total, page, limit)"
+                jq '.' response.json 2>/dev/null || cat response.json
+                exit 1
+              fi
+            fi
+
+            echo "Received HTTP $HTTP_CODE (expected 200)"
+            if [ -f response.json ]; then
+              cat response.json 2>/dev/null || true
+            fi
+
+            if [ "$attempt" -lt "$MAX_RETRIES" ]; then
+              echo "Waiting ${RETRY_DELAY}s before retry (Render Free tier cold start)..."
+              sleep $RETRY_DELAY
+            fi
+          done
+
+          echo "::error::Dogs search check failed after $MAX_RETRIES attempts"
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Health Check Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Endpoint | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "| --- | --- |" >> $GITHUB_STEP_SUMMARY
+          echo "| \`/health\` | ${{ steps.health.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| \`/dogs?postalCode=33701\` | ${{ steps.dogs.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Target: \`$API_BASE_URL\`" >> $GITHUB_STEP_SUMMARY
