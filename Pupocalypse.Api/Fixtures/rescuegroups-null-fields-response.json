@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "id": "55555",
+      "type": "animals",
+      "attributes": {
+        "name": "Unknown Pup",
+        "breedPrimary": null,
+        "breedSecondary": null,
+        "ageGroup": null,
+        "ageYears": null,
+        "sex": null,
+        "sizeGroup": null,
+        "colorDetails": "",
+        "descriptionText": "",
+        "city": null,
+        "state": null,
+        "postalcode": null,
+        "distance": null,
+        "status": null,
+        "url": null
+      },
+      "relationships": {}
+    }
+  ],
+  "meta": {
+    "count": 1
+  }
+}

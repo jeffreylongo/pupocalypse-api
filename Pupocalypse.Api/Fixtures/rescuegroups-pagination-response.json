@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": "22222",
+      "type": "animals",
+      "attributes": {
+        "name": "Max",
+        "breedPrimary": "Labrador Retriever"
+      }
+    },
+    {
+      "id": "33333",
+      "type": "animals",
+      "attributes": {
+        "name": "Bella",
+        "breedPrimary": "Golden Retriever"
+      }
+    }
+  ],
+  "meta": {
+    "count": 150,
+    "countReturned": 2,
+    "pages": 75,
+    "transactionId": "fixture-pagination-1"
+  }
+}
