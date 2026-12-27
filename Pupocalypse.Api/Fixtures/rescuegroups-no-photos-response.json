@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "11111",
+      "type": "animals",
+      "attributes": {
+        "name": "Shadow",
+        "breedPrimary": "German Shepherd",
+        "ageGroup": "Adult",
+        "sex": "Male",
+        "sizeGroup": "Large",
+        "descriptionText": "Shadow is looking for a home.",
+        "city": "Orlando",
+        "state": "FL",
+        "postalcode": "32801"
+      },
+      "relationships": {
+        "orgs": { "data": { "type": "orgs", "id": "9999" } },
+        "pictures": { "data": [] }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "orgs",
+      "id": "9999",
+      "attributes": {
+        "name": "Central Florida Rescue",
+        "facebookUrl": "https://facebook.com/cflrescue"
+      }
+    }
+  ],
+  "meta": {
+    "count": 1
+  }
+}

@@ -31,6 +31,32 @@ public sealed class CachingAndRetryTests
     }
 
     [Fact]
+    public async Task Cache_decorator_normalizes_postal_code_casing()
+    {
+        var inner = new CountingProvider();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var sut = new CachingDogProvider(inner, cache, Microsoft.Extensions.Options.Options.Create(new DogCacheOptions { Minutes = 15 }));
+
+        await sut.SearchAsync(new DogSearchFilters { PostalCode = "33701", Page = 1, Limit = 20 });
+        await sut.SearchAsync(new DogSearchFilters { PostalCode = " 33701 ", Page = 1, Limit = 20 });
+
+        Assert.Equal(1, inner.SearchCalls);
+    }
+
+    [Fact]
+    public async Task Cache_decorator_misses_on_different_filters()
+    {
+        var inner = new CountingProvider();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var sut = new CachingDogProvider(inner, cache, Microsoft.Extensions.Options.Options.Create(new DogCacheOptions { Minutes = 15 }));
+
+        await sut.SearchAsync(new DogSearchFilters { PostalCode = "33701", Breed = "Beagle", Page = 1, Limit = 20 });
+        await sut.SearchAsync(new DogSearchFilters { PostalCode = "33701", Breed = "Poodle", Page = 1, Limit = 20 });
+
+        Assert.Equal(2, inner.SearchCalls);
+    }
+
+    [Fact]
     public async Task Retry_handler_retries_on_429_then_succeeds()
     {
         var attempts = 0;

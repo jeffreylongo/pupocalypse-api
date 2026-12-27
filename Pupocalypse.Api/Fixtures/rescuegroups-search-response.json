@@ -6,6 +6,8 @@
       "attributes": {
         "name": "Maple",
         "breedPrimary": "Border Collie",
+        "breedSecondary": "Australian Shepherd",
+        "breedMixed": true,
         "ageGroup": "Young",
         "sex": "Female",
         "sizeGroup": "Medium",
@@ -14,9 +16,12 @@
         "city": "Sarasota",
         "state": "FL",
         "postalcode": "34231",
+        "distance": 5.2,
         "isSpeciesDog": true,
+        "status": "Available",
         "updatedDate": "2026-11-21T16:45:00Z",
-        "url": "https://www.rescuegroups.org/animal/88776655"
+        "url": "https://www.rescuegroups.org/animal/88776655",
+        "adoptionUrl": "https://example.org/herding-hounds/adopt/maple"
       },
       "relationships": {
         "orgs": { "data": [{ "type": "orgs", "id": "4242" }] },
@@ -30,7 +35,9 @@
       "id": "4242",
       "attributes": {
         "name": "Sarasota Herding Hounds",
-        "url": "https://example.org/herding-hounds"
+        "url": "https://example.org/herding-hounds",
+        "email": "info@herdingrescue.org",
+        "phone": "941-555-0199"
       }
     },
     {

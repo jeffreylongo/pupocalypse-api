@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "id": "44444",
+      "type": "animals",
+      "attributes": {
+        "name": "Cooper",
+        "breedPrimary": "Labrador Retriever",
+        "breedSecondary": "Poodle",
+        "breedMixed": true,
+        "ageYears": 3,
+        "ageMonths": 6,
+        "sex": "Male",
+        "sizeGroup": "Medium",
+        "colorDetails": "Cream",
+        "descriptionPlain": "Cooper is a lovable labradoodle mix.",
+        "city": "Miami",
+        "state": "FL",
+        "postalcode": "33101",
+        "distance": 15.7,
+        "status": "Available",
+        "url": "https://www.rescuegroups.org/animal/44444",
+        "adoptionUrl": "https://example.org/adopt/cooper"
+      },
+      "relationships": {
+        "orgs": { "data": { "type": "orgs", "id": "5555" } },
+        "pictures": { "data": [
+          { "type": "pictures", "id": "60001" },
+          { "type": "pictures", "id": "60002" }
+        ]}
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "orgs",
+      "id": "5555",
+      "attributes": {
+        "name": "South Florida Poodle Rescue",
+        "url": "https://sfpoodlerescue.org",
+        "email": "adopt@sfpoodlerescue.org",
+        "phone": "305-555-0123"
+      }
+    },
+    {
+      "type": "pictures",
+      "id": "60001",
+      "attributes": {
+        "large": "https://images.rescuegroups.org/cooper-large.jpg",
+        "original": "https://images.rescuegroups.org/cooper-original.jpg"
+      }
+    },
+    {
+      "type": "pictures",
+      "id": "60002",
+      "attributes": {
+        "small": { "url": "https://images.rescuegroups.org/cooper-2-small.jpg" }
+      }
+    }
+  ],
+  "meta": {
+    "count": 1
+  }
+}

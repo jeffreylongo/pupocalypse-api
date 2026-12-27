@@ -56,7 +56,15 @@ public sealed class RescueGroupsDogProvider : IDogProvider
             }
         };
 
-        var path = $"public/animals/search/available/dogs/?limit={limit}&page={page}&sort=+distance&include=pictures,orgs";
+        // RescueGroups v5 requires fully-qualified sort fields (e.g. animals.distance).
+        // Bare "distance" is rejected with "Invalid sort: distance" and surfaces as HTTP 500.
+        // Omit fields[] so default animal attributes are returned; radius searches still
+        // include a distance attribute on each animal.
+        var path =
+            $"public/animals/search/available/dogs/" +
+            $"?limit={limit}&page={page}" +
+            $"&sort=animals.distance" +
+            $"&include=pictures,orgs";
         using var request = new HttpRequestMessage(HttpMethod.Post, path)
         {
             Content = new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/vnd.api+json")

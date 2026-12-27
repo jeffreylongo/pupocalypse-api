@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "id": "99999",
+      "type": "animals",
+      "attributes": {
+        "name": "Buddy"
+      }
+    }
+  ],
+  "meta": {
+    "count": 1
+  }
+}

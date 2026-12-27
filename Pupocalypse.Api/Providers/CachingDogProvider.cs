@@ -24,7 +24,17 @@ public sealed class CachingDogProvider : IDogProvider
 
     public Task<DogSearchResult> SearchAsync(DogSearchFilters filters, CancellationToken cancellationToken = default)
     {
-        var key = $"search:{SourceName}:{filters.PostalCode}:{filters.DistanceMiles}:{filters.Breed}:{filters.Age}:{filters.Size}:{filters.Sex}:{filters.Page}:{filters.Limit}";
+        var key =
+            $"search:{SourceName}:" +
+            $"{Normalize(filters.PostalCode)}:" +
+            $"{filters.DistanceMiles}:" +
+            $"{Normalize(filters.Breed)}:" +
+            $"{Normalize(filters.Age)}:" +
+            $"{Normalize(filters.Size)}:" +
+            $"{Normalize(filters.Sex)}:" +
+            $"{Math.Max(filters.Page, 1)}:" +
+            $"{Math.Clamp(filters.Limit, 1, 50)}";
+
         return _cache.GetOrCreateAsync(key, entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = _ttl;
@@ -34,11 +44,14 @@ public sealed class CachingDogProvider : IDogProvider
 
     public Task<Dog?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
-        var key = $"dog:{SourceName}:{id}";
+        var key = $"dog:{SourceName}:{Normalize(id)}";
         return _cache.GetOrCreateAsync(key, entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = _ttl;
             return _inner.GetByIdAsync(id, cancellationToken);
         })!;
     }
+
+    private static string Normalize(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "" : value.Trim().ToUpperInvariant();
 }

@@ -89,13 +89,66 @@ public static class RescueGroupsMapper
 
         string? orgName = null;
         string? orgUrl = null;
+        string? orgEmail = null;
+        string? orgPhone = null;
         if (TryRelatedId(animal, "orgs", out var orgId) && included.TryGetValue($"orgs:{orgId}", out var org))
         {
             var orgAttrs = org.TryGetProperty("attributes", out var oa) ? oa : default;
             orgName = ReadString(orgAttrs, "name");
-            orgUrl = ReadString(orgAttrs, "url") ?? ReadString(orgAttrs, "facebookUrl");
+            orgUrl = ReadString(orgAttrs, "url") ?? ReadString(orgAttrs, "facebookUrl") ?? ReadString(orgAttrs, "websiteUrl");
+            orgEmail = ReadString(orgAttrs, "email");
+            orgPhone = ReadString(orgAttrs, "phone");
         }
 
+        var photos = ExtractPhotos(animal, included);
+
+        var breed = ReadString(attrs, "breedPrimary") ?? ReadString(attrs, "breedPrimaryId");
+        var breedSecondary = ReadString(attrs, "breedSecondary") ?? ReadString(attrs, "breedSecondaryId");
+        var isMixedBreed = ReadBool(attrs, "breedMixed") ?? ReadBool(attrs, "isMixedBreed");
+
+        var age = ReadString(attrs, "ageGroup")
+                  ?? ReadString(attrs, "ageString")
+                  ?? FormatAge(ReadDouble(attrs, "ageYears"), ReadDouble(attrs, "ageMonths"));
+
+        var description = ReadString(attrs, "descriptionText")
+                          ?? ReadString(attrs, "descriptionPlain")
+                          ?? ReadString(attrs, "descriptionHtml");
+
+        var adoptionUrl = ReadString(attrs, "adoptionUrl") ?? ReadString(attrs, "urlAdopt");
+        var sourceUrl = ReadString(attrs, "url");
+
+        return new Dog
+        {
+            Id = ToPublicId(id),
+            Provider = ProviderName,
+            Name = ReadString(attrs, "name") ?? "Dog",
+            Species = "Dog",
+            Breed = breed,
+            BreedSecondary = breedSecondary,
+            IsMixedBreed = isMixedBreed,
+            Age = age,
+            Sex = ReadString(attrs, "sex"),
+            Size = ReadString(attrs, "sizeGroup") ?? ReadString(attrs, "sizeCurrent") ?? ReadString(attrs, "sizeUom"),
+            Color = ReadString(attrs, "colorDetails") ?? ReadString(attrs, "color"),
+            Description = description,
+            Photos = photos,
+            City = ReadString(attrs, "city") ?? ReadString(attrs, "locationCity"),
+            State = ReadString(attrs, "state") ?? ReadString(attrs, "locationState"),
+            PostalCode = ReadString(attrs, "postalcode") ?? ReadString(attrs, "postalCode") ?? ReadString(attrs, "locationPostalcode"),
+            DistanceMiles = ReadDouble(attrs, "distance"),
+            OrganizationName = orgName ?? "Unknown organization",
+            OrganizationUrl = orgUrl,
+            OrganizationEmail = orgEmail,
+            OrganizationPhone = orgPhone,
+            AdoptionUrl = adoptionUrl,
+            SourceUrl = sourceUrl,
+            Status = ReadString(attrs, "status") ?? "Available",
+            UpdatedAt = ReadDate(attrs, "updatedDate") ?? ReadDate(attrs, "updatedAt")
+        };
+    }
+
+    private static List<string> ExtractPhotos(JsonElement animal, IReadOnlyDictionary<string, JsonElement> included)
+    {
         var photos = new List<string>();
         foreach (var pictureId in RelatedIds(animal, "pictures"))
         {
@@ -107,35 +160,28 @@ public static class RescueGroupsMapper
             var pictureAttrs = picture.TryGetProperty("attributes", out var pa) ? pa : default;
             var url = ReadNestedUrl(pictureAttrs, "large")
                       ?? ReadNestedUrl(pictureAttrs, "original")
-                      ?? ReadNestedUrl(pictureAttrs, "small");
+                      ?? ReadNestedUrl(pictureAttrs, "small")
+                      ?? ReadNestedUrl(pictureAttrs, "medium")
+                      ?? ReadString(pictureAttrs, "url");
             if (!string.IsNullOrWhiteSpace(url))
             {
                 photos.Add(url);
             }
         }
+        return photos;
+    }
 
-        return new Dog
+    private static string? FormatAge(double? years, double? months)
+    {
+        if (years is > 0)
         {
-            Id = ToPublicId(id),
-            Provider = ProviderName,
-            Name = ReadString(attrs, "name") ?? "Dog",
-            Species = "Dog",
-            Breed = ReadString(attrs, "breedPrimary") ?? ReadString(attrs, "breedPrimaryId"),
-            Age = ReadString(attrs, "ageGroup") ?? ReadString(attrs, "ageString"),
-            Sex = ReadString(attrs, "sex"),
-            Size = ReadString(attrs, "sizeGroup") ?? ReadString(attrs, "sizeCurrent"),
-            Color = ReadString(attrs, "colorDetails") ?? ReadString(attrs, "color"),
-            Description = ReadString(attrs, "descriptionText") ?? ReadString(attrs, "descriptionHtml"),
-            Photos = photos,
-            City = ReadString(attrs, "city"),
-            State = ReadString(attrs, "state"),
-            PostalCode = ReadString(attrs, "postalcode") ?? ReadString(attrs, "postalCode"),
-            OrganizationName = orgName ?? "Unknown organization",
-            OrganizationUrl = orgUrl,
-            SourceUrl = ReadString(attrs, "url"),
-            Status = ReadString(attrs, "status") ?? "Available",
-            UpdatedAt = ReadDate(attrs, "updatedDate")
-        };
+            return years >= 7 ? "Senior" : years >= 2 ? "Adult" : years >= 1 ? "Young" : "Baby";
+        }
+        if (months is > 0)
+        {
+            return months >= 12 ? "Young" : "Baby";
+        }
+        return null;
     }
 
     private static Dictionary<string, JsonElement> IndexIncluded(JsonElement root)
@@ -199,12 +245,46 @@ public static class RescueGroupsMapper
             return null;
         }
 
-        return value.ValueKind switch
+        var result = value.ValueKind switch
         {
             JsonValueKind.String => value.GetString(),
             JsonValueKind.Number => value.ToString(),
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
+            _ => null
+        };
+
+        return string.IsNullOrWhiteSpace(result) ? null : result;
+    }
+
+    private static bool? ReadBool(JsonElement attrs, string name)
+    {
+        if (attrs.ValueKind != JsonValueKind.Object || !attrs.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        return value.ValueKind switch
+        {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            JsonValueKind.String when bool.TryParse(value.GetString(), out var parsed) => parsed,
+            JsonValueKind.Number => value.TryGetInt32(out var num) && num != 0,
+            _ => null
+        };
+    }
+
+    private static double? ReadDouble(JsonElement attrs, string name)
+    {
+        if (attrs.ValueKind != JsonValueKind.Object || !attrs.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        return value.ValueKind switch
+        {
+            JsonValueKind.Number when value.TryGetDouble(out var d) => d,
+            JsonValueKind.String when double.TryParse(value.GetString(), out var parsed) => parsed,
             _ => null
         };
     }
@@ -218,12 +298,14 @@ public static class RescueGroupsMapper
 
         if (node.ValueKind == JsonValueKind.String)
         {
-            return node.GetString();
+            var directUrl = node.GetString();
+            return string.IsNullOrWhiteSpace(directUrl) ? null : directUrl;
         }
 
-        if (node.ValueKind == JsonValueKind.Object && node.TryGetProperty("url", out var url))
+        if (node.ValueKind == JsonValueKind.Object && node.TryGetProperty("url", out var urlElement))
         {
-            return url.GetString();
+            var urlString = urlElement.GetString();
+            return string.IsNullOrWhiteSpace(urlString) ? null : urlString;
         }
 
         return null;
